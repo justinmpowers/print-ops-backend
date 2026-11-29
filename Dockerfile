@@ -78,4 +78,6 @@ ENTRYPOINT ["docker-entrypoint.sh"]
 # Run the application under a real WSGI server — the Flask dev server used
 # here previously is single-threaded and lets one slow outbound request
 # (an unresponsive printer, a slow third-party API) block the entire site.
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--threads", "4", "--timeout", "60", "wsgi:app"]
+# --no-control-socket: gunicorn 27 (unlike 23) opens a control socket under $HOME, which appuser can't write
+# (it logs "Control server error: Permission denied" at every start), and nothing here uses it.
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--threads", "4", "--timeout", "60", "--no-control-socket", "wsgi:app"]
